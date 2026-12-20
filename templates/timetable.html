@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Generated timetable{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">FINAL OUTPUT</p><h1>Generated college timetable</h1><p class="muted">Weekly class schedule produced by the allocation engine.</p></div><button class="button" onclick="window.print()">Print / Save PDF</button></div>
+<section class="panel"><div class="table-wrap"><table class="timetable"><tr><th>Day</th>{% for p in periods %}<th>Period {{ p }}</th>{% endfor %}</tr>
+{% for day in days %}<tr><th>{{ day }}</th>{% for p in periods %}{% set item = timetable.get((day,p)) %}<td>{% if item %}<b>{{ item.subject_name }}</b><small>{{ item.faculty_name }}</small><small>{{ item.room_name }}</small>{% else %}<span class="free">—</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></div></section>
+{% endblock %}
