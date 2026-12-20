@@ -1,32 +1,153 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Smart Faculty{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">S<span>F</span></div>
-    <h2>Smart Faculty</h2>
-    <p class="muted">Academic planning</p>
-    <nav>
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
-      <a href="{{ url_for('faculty_page') }}">Faculty</a>
-      <a href="{{ url_for('subjects_page') }}">Subjects</a>
-      <a href="{{ url_for('syllabus_page') }}">Syllabus</a>
-      <a href="{{ url_for('eligibility_page') }}">Faculty expertise</a>
-      <a href="{{ url_for('availability_page') }}">Availability</a>
-      <a href="{{ url_for('timetable_page') }}">Generated timetable</a>
-    </nav>
-  </aside>
-  <main class="main">
-    <header class="topbar"><div><b>Smart Faculty Workload Management</b><small>Automatic syllabus planning & timetable generation</small></div><span class="tag">MVP</span></header>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
-    {% endwith %}
-    {% block content %}{% endblock %}
-    <footer>Smart Faculty Workload & Syllabus Management System</footer>
-  </main>
-</body>
-</html>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f1f5ff;
+    color: #253354;
+    line-height: 1.6;
+}
+
+nav {
+    background: linear-gradient(120deg, #172554, #4338ca, #7c3aed);
+    padding: 20px 30px;
+    box-shadow: 0 4px 15px #0002;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 14px;
+    font-weight: 600;
+}
+
+nav a:hover {
+    color: #facc15;
+}
+
+main, .container {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+h1 {
+    color: #172554;
+    font-size: 30px;
+    font-weight: 750;
+}
+
+h2, h3 {
+    color: #3730a3;
+}
+
+p, .muted {
+    color: #64748b;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.card, section {
+    background: white;
+    padding: 24px;
+    margin-bottom: 22px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px #33415512;
+    border: 1px solid #e0e7ff;
+}
+
+button, input[type="submit"] {
+    background: linear-gradient(120deg, #4f46e5, #7c3aed);
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover, input[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px #4f46e544;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8faff;
+    font-size: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px #6366f122;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th {
+    background: #3730a3;
+    color: white;
+    padding: 15px;
+    text-align: left;
+}
+
+td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tr:nth-child(even) {
+    background: #f5f7ff;
+}
+
+tr:hover {
+    background: #eef2ff;
+}
+
+a {
+    color: #4f46e5;
+}
+
+@media (max-width: 768px) {
+    main, .container {
+        padding: 12px;
+    }
+
+    nav {
+        padding: 15px;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 6px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
