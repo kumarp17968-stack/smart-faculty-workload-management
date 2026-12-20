@@ -1,61 +1,32 @@
-# Smart Faculty Workload & Syllabus Management System
+# Smart Faculty Workload & Automatic Syllabus Management System
 
-A Flask + MySQL MVP for faculty records, subjects, syllabus topics, faculty-subject eligibility,
-faculty availability, and automatic weekly timetable generation.
+A Flask web application MVP for managing faculty, subjects, syllabus topics, faculty-subject eligibility, availability, and generating a weekly timetable. The application uses PostgreSQL (Neon-compatible).
 
-## What this MVP currently does
-- Add faculty members and weekly maximum teaching periods.
-- Add subjects, weekly period requirements, and syllabus deadlines.
-- Enter syllabus topics with estimated periods.
-- Map faculty members to subjects they are eligible to teach.
-- Record faculty availability by weekday and period.
-- Generate a weekly class timetable while checking faculty eligibility, faculty availability,
-  faculty weekly limits, faculty clashes, and class clashes.
-- Print the generated timetable or save it as PDF from the browser.
+## Deploy on Render with Neon
 
-## Important scheduling note
-This is a first working MVP scheduler, not a full university-grade optimization engine.
-It creates one class/section timetable (default CSE-A), supports six periods per day,
-and uses each subject's `weekly_periods` as its weekly scheduling demand. Syllabus deadlines
-and remaining topic periods influence subject priority, but do not yet automatically derive
-weekly demand from the deadline. That is a planned next iteration. Room capacity, labs,
-multiple sections, lunch breaks, holidays, and advanced fairness optimization also need
-to be configured before production use.
+1. Create a PostgreSQL project in Neon.
+2. In Neon, open **Connect**, choose the `neondb` database and copy the pooled connection string. Keep it private.
+3. Run the SQL in `schema.sql` once in the Neon SQL Editor.
+4. Push this project folder to GitHub.
+5. In Render, create a **Web Service** from the GitHub repository.
+6. Set **Build Command** to `pip install -r requirements.txt`.
+7. Set **Start Command** to `gunicorn app:app`.
+8. Choose the available Free instance if offered.
+9. Add environment variables in Render:
+   - `DATABASE_URL`: the Neon pooled PostgreSQL connection string
+   - `FLASK_SECRET_KEY`: a long random secret string
+10. Deploy the service.
 
-## Local setup
-1. Install Python 3.11+ and MySQL Server.
-2. Create a MySQL database by running `schema.sql` in MySQL Workbench.
-3. Copy `.env.example` to `.env` and enter your MySQL credentials.
-4. In a terminal, from this folder:
-   ```bash
-   python -m venv venv
-   ```
-   Windows PowerShell:
-   ```powershell
-   .\venv\Scripts\Activate.ps1
-   ```
-   Then:
-   ```bash
-   pip install -r requirements.txt
-   python app.py
-   ```
-5. Open http://127.0.0.1:5000
+## Local setup (optional)
 
-## First-time data entry
-1. Add faculty.
-2. Add subjects and weekly periods/deadlines.
-3. Add syllabus topics and estimated periods.
-4. Map faculty to the subjects they can teach.
-5. Set faculty availability. If a faculty member has no availability records, the MVP
-   temporarily treats all timetable slots as available for that person.
-6. Generate the timetable.
+- Install Python 3.11 or newer.
+- Create a virtual environment and install dependencies with `pip install -r requirements.txt`.
+- Copy `.env.example` to `.env` and set `DATABASE_URL` and `FLASK_SECRET_KEY`.
+- Run `schema.sql` against your PostgreSQL database.
+- Start with `python app.py`.
 
-## Online deployment
-The app is structured for deployment with Gunicorn. A public website needs a hosting provider
-and a managed MySQL database. Configure the environment variables from `.env.example` in the
-hosting provider, run `schema.sql` against the hosted MySQL database, and use:
-`gunicorn app:app`
+## Important MVP notes
 
-Do not upload your `.env` file or expose database passwords publicly. Before real college use,
-add authentication/roles, CSRF protection, audit logs, backups, secure secret management,
-and full timetable validation.
+- This is an MVP, not a production-ready college system. It does not yet include user login/roles.
+- Weekly subject period requirements are entered manually; deadline-aware priority is used by the scheduler, but period demand is not yet calculated automatically from syllabus deadlines.
+- Render free web services may sleep after inactivity and take time to wake. Free-tier limits and availability can change.

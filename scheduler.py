@@ -9,7 +9,7 @@ def generate_timetable(conn, periods_per_day=6, class_name="CSE"):
     It respects faculty subject eligibility, availability (when rows exist),
     faculty weekly maximum, faculty slot clashes, and class slot clashes.
     """
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     cur.execute("DELETE FROM timetable_slots WHERE class_name=%s", (class_name,))
 
     cur.execute("""
@@ -28,7 +28,7 @@ def generate_timetable(conn, periods_per_day=6, class_name="CSE"):
                fs.subject_id
         FROM faculty f
         JOIN faculty_subjects fs ON fs.faculty_id=f.id
-        WHERE f.active=1
+        WHERE f.active=TRUE
         ORDER BY f.id
     """)
     eligibility_rows = cur.fetchall()
@@ -42,11 +42,11 @@ def generate_timetable(conn, periods_per_day=6, class_name="CSE"):
         eligible.setdefault(row["subject_id"], []).append(row["id"])
 
     # Include active faculty even if no subject mapping exists.
-    cur.execute("SELECT id, name, max_periods_per_week FROM faculty WHERE active=1")
+    cur.execute("SELECT id, name, max_periods_per_week FROM faculty WHERE active=TRUE")
     for row in cur.fetchall():
         faculty.setdefault(row["id"], {"name": row["name"], "max": row["max_periods_per_week"]})
 
-    cur.execute("SELECT faculty_id, day_name, period_no FROM faculty_availability WHERE is_available=1")
+    cur.execute("SELECT faculty_id, day_name, period_no FROM faculty_availability WHERE is_available=TRUE")
     availability_rows = cur.fetchall()
     has_availability = {}
     available_slots = set()

@@ -1,14 +1,13 @@
 import os
-import mysql.connector
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 
 load_dotenv()
 
 def get_connection():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", "3306")),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "smart_faculty"),
-    )
+    """Connect to Neon/PostgreSQL using the DATABASE_URL environment variable."""
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not configured. Add your Neon connection string in the hosting environment.")
+    return psycopg2.connect(database_url, sslmode="require", cursor_factory=RealDictCursor)

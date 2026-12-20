@@ -12,8 +12,8 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-only-change-this-key")
 @app.route("/")
 def dashboard():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
-    cur.execute("SELECT COUNT(*) AS n FROM faculty WHERE active=1")
+    cur = conn.cursor()
+    cur.execute("SELECT COUNT(*) AS n FROM faculty WHERE active=TRUE")
     faculty_count = cur.fetchone()["n"]
     cur.execute("SELECT COUNT(*) AS n FROM subjects")
     subject_count = cur.fetchone()["n"]
@@ -34,7 +34,7 @@ def dashboard():
 @app.route("/faculty", methods=["GET", "POST"])
 def faculty_page():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     if request.method == "POST":
         cur.execute("""INSERT INTO faculty (faculty_code,name,department,email,max_periods_per_week)
                        VALUES (%s,%s,%s,%s,%s)""",
@@ -53,7 +53,7 @@ def faculty_page():
 @app.route("/subjects", methods=["GET", "POST"])
 def subjects_page():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     if request.method == "POST":
         cur.execute("""INSERT INTO subjects (subject_code,name,department,semester,weekly_periods,deadline)
                        VALUES (%s,%s,%s,%s,%s,%s)""",
@@ -72,7 +72,7 @@ def subjects_page():
 @app.route("/syllabus", methods=["GET", "POST"])
 def syllabus_page():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     if request.method == "POST":
         cur.execute("""INSERT INTO syllabus_topics (subject_id,unit_no,topic_name,estimated_periods)
                        VALUES (%s,%s,%s,%s)""",
@@ -93,15 +93,15 @@ def syllabus_page():
 @app.route("/eligibility", methods=["GET", "POST"])
 def eligibility_page():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     if request.method == "POST":
         fid, sid = int(request.form["faculty_id"]), int(request.form["subject_id"])
-        cur.execute("INSERT IGNORE INTO faculty_subjects (faculty_id,subject_id) VALUES (%s,%s)", (fid,sid))
+        cur.execute("INSERT INTO faculty_subjects (faculty_id,subject_id) VALUES (%s,%s) ON CONFLICT (faculty_id, subject_id) DO NOTHING", (fid,sid))
         conn.commit()
         flash("Faculty-subject eligibility saved.", "success")
         cur.close(); conn.close()
         return redirect(url_for("eligibility_page"))
-    cur.execute("SELECT id,name FROM faculty WHERE active=1 ORDER BY name")
+    cur.execute("SELECT id,name FROM faculty WHERE active=TRUE ORDER BY name")
     faculty = cur.fetchall()
     cur.execute("SELECT id,name,subject_code FROM subjects ORDER BY name")
     subjects = cur.fetchall()
@@ -115,7 +115,7 @@ def eligibility_page():
 @app.route("/availability", methods=["GET", "POST"])
 def availability_page():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     if request.method == "POST":
         fid = int(request.form["faculty_id"])
         cur.execute("DELETE FROM faculty_availability WHERE faculty_id=%s", (fid,))
@@ -124,14 +124,14 @@ def availability_page():
                 if request.form.get(f"{day}_{period}") == "on":
                     cur.execute("""INSERT INTO faculty_availability
                                    (faculty_id,day_name,period_no,is_available)
-                                   VALUES (%s,%s,%s,1)""", (fid,day,period))
+                                   VALUES (%s,%s,%s,TRUE)""", (fid,day,period))
         conn.commit()
         flash("Availability saved. Tick all periods when the faculty member is available.", "success")
         cur.close(); conn.close()
         return redirect(url_for("availability_page"))
-    cur.execute("SELECT id,name FROM faculty WHERE active=1 ORDER BY name")
+    cur.execute("SELECT id,name FROM faculty WHERE active=TRUE ORDER BY name")
     faculty = cur.fetchall()
-    cur.execute("SELECT faculty_id,day_name,period_no FROM faculty_availability WHERE is_available=1")
+    cur.execute("SELECT faculty_id,day_name,period_no FROM faculty_availability WHERE is_available=TRUE")
     selected = {(r["faculty_id"],r["day_name"],r["period_no"]) for r in cur.fetchall()}
     cur.close(); conn.close()
     return render_template("availability.html", faculty=faculty, days=DAYS, selected=selected)
@@ -152,12 +152,12 @@ def generate():
 @app.route("/timetable")
 def timetable_page():
     conn = get_connection()
-    cur = conn.cursor(dictionary=True)
+    cur = conn.cursor()
     cur.execute("""SELECT ts.day_name, ts.period_no, ts.class_name, ts.room_name,
                           s.name AS subject_name, f.name AS faculty_name
                    FROM timetable_slots ts JOIN subjects s ON s.id=ts.subject_id
                    JOIN faculty f ON f.id=ts.faculty_id
-                   ORDER BY FIELD(ts.day_name,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), ts.period_no""")
+                   ORDER BY CASE ts.day_name WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 END, ts.period_no""")
     rows = cur.fetchall()
     cur.close(); conn.close()
     timetable = {(r["day_name"],r["period_no"]): r for r in rows}
