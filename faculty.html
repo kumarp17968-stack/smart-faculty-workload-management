@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Faculty{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">PEOPLE</p><h1>Faculty management</h1><p class="muted">Add faculty members and set their maximum weekly periods.</p></div></div>
+<section class="panel"><h2>Add faculty</h2><form method="post" class="form-grid">
+<label>Faculty ID<input name="faculty_code" required placeholder="CSE001"></label><label>Full name<input name="name" required></label>
+<label>Department<input name="department" required value="CSE"></label><label>Email<input name="email" type="email"></label>
+<label>Max periods / week<input name="max_periods_per_week" type="number" min="1" max="40" value="18" required></label><div class="form-end"><button class="button primary">Add faculty</button></div>
+</form></section>
+<section class="panel"><h2>Registered faculty</h2><div class="table-wrap"><table><tr><th>ID</th><th>Name</th><th>Department</th><th>Email</th><th>Max periods</th></tr>
+{% for f in faculty %}<tr><td>{{ f.faculty_code }}</td><td>{{ f.name }}</td><td>{{ f.department }}</td><td>{{ f.email or '—' }}</td><td>{{ f.max_periods_per_week }}</td></tr>{% else %}<tr><td colspan="5">No faculty added yet.</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

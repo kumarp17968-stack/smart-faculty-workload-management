@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Syllabus{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">CURRICULUM</p><h1>Syllabus topics</h1><p class="muted">Enter each topic with the teaching periods it needs.</p></div></div>
+<section class="panel"><h2>Add syllabus topic</h2>{% if subjects %}<form method="post" class="form-grid">
+<label>Subject<select name="subject_id" required>{% for s in subjects %}<option value="{{ s.id }}">{{ s.subject_code }} — {{ s.name }}</option>{% endfor %}</select></label>
+<label>Unit number<input name="unit_no" type="number" min="1" max="20" required></label><label>Topic name<input name="topic_name" required></label>
+<label>Estimated periods<input name="estimated_periods" type="number" min="1" max="30" value="1" required></label><div class="form-end"><button class="button primary">Add topic</button></div></form>{% else %}<p>Add a subject first.</p>{% endif %}</section>
+<section class="panel"><h2>Entered syllabus</h2><div class="table-wrap"><table><tr><th>Subject</th><th>Unit</th><th>Topic</th><th>Planned periods</th><th>Completed periods</th></tr>
+{% for t in topics %}<tr><td>{{ t.subject_name }}</td><td>{{ t.unit_no }}</td><td>{{ t.topic_name }}</td><td>{{ t.estimated_periods }}</td><td>{{ t.completed_periods }}</td></tr>{% else %}<tr><td colspan="5">No topics added yet.</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

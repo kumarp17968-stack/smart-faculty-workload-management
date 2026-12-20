@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Faculty expertise{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ALLOCATION RULES</p><h1>Faculty subject expertise</h1><p class="muted">Only faculty mapped to a subject can be assigned to teach it.</p></div></div>
+<section class="panel"><h2>Map faculty to subject</h2>{% if faculty and subjects %}<form method="post" class="form-grid">
+<label>Faculty<select name="faculty_id">{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
+<label>Subject<select name="subject_id">{% for s in subjects %}<option value="{{ s.id }}">{{ s.subject_code }} — {{ s.name }}</option>{% endfor %}</select></label><div class="form-end"><button class="button primary">Save expertise</button></div></form>{% else %}<p>Add faculty and subjects first.</p>{% endif %}</section>
+<section class="panel"><h2>Current mappings</h2><div class="table-wrap"><table><tr><th>Faculty</th><th>Eligible subject</th></tr>{% for m in mappings %}<tr><td>{{ m.faculty_name }}</td><td>{{ m.subject_name }}</td></tr>{% else %}<tr><td colspan="2">No mappings yet.</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

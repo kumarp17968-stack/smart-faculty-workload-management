@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Availability{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">CALENDAR</p><h1>Faculty availability</h1><p class="muted">Select the periods each faculty member is available. Save replaces their previous availability.</p></div></div>
+<section class="panel">{% if faculty %}<form method="post"><label class="select-label">Faculty member<select name="faculty_id" required>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
+<p class="muted">For the selected faculty member, tick available periods below.</p><div class="availability-grid"><div></div>{% for p in range(1,7) %}<b>Period {{ p }}</b>{% endfor %}
+{% for day in days %}<b>{{ day }}</b>{% for p in range(1,7) %}<label class="slot"><input type="checkbox" name="{{ day }}_{{ p }}"> <span>Available</span></label>{% endfor %}{% endfor %}</div>
+<button class="button primary">Save availability</button></form>{% else %}<p>Add faculty first.</p>{% endif %}</section>
+{% endblock %}
