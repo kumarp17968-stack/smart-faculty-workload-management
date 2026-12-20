@@ -1,17 +1,111 @@
-{% extends "base.html" %}{% block title %}Dashboard | Smart Faculty{% endblock %}
+
+{% extends "base.html" %}
+{% block title %}Dashboard | SmartFaculty{% endblock %}
+
 {% block content %}
-<section class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Admin dashboard</h1><p class="muted">Monitor faculty, syllabus progress and timetable generation.</p></div></section>
-<div class="stats">
-  <article class="stat"><span>Active faculty</span><strong>{{ faculty_count }}</strong><small>Registered faculty members</small></article>
-  <article class="stat"><span>Subjects</span><strong>{{ subject_count }}</strong><small>Subjects in the department</small></article>
-  <article class="stat"><span>Syllabus progress</span><strong>{{ percent }}%</strong><small>Based on entered topic periods</small></article>
-  <article class="stat"><span>Timetable slots</span><strong>{{ slots_count }}</strong><small>Generated allocations</small></article>
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>Admin Dashboard</h1>
+        <p class="muted">Manage faculty, subjects, syllabus progress and academic timetable.</p>
+    </div>
+</section>
+
+<div class="dashboard-stats">
+
+    <div class="dashboard-stat purple">
+        <div class="stat-icon">♙</div>
+        <p>Active Faculty</p>
+        <h2>{{ faculty_count }}</h2>
+        <small>Registered faculty members</small>
+    </div>
+
+    <div class="dashboard-stat blue">
+        <div class="stat-icon">▤</div>
+        <p>Total Subjects</p>
+        <h2>{{ subject_count }}</h2>
+        <small>Subjects in the department</small>
+    </div>
+
+    <div class="dashboard-stat green">
+        <div class="stat-icon">✓</div>
+        <p>Syllabus Progress</p>
+        <h2>{{ percent }}%</h2>
+        <small>Based on entered topic periods</small>
+    </div>
+
+    <div class="dashboard-stat orange">
+        <div class="stat-icon">▦</div>
+        <p>Timetable Slots</p>
+        <h2>{{ slots_count }}</h2>
+        <small>Generated allocations</small>
+    </div>
+
 </div>
-<section class="panel"><h2>Start here</h2><div class="quick-links">
-<a class="quick" href="{{ url_for('faculty_page') }}"><b>01 · Add faculty</b><span>Register faculty and weekly workload limits.</span></a>
-<a class="quick" href="{{ url_for('subjects_page') }}"><b>02 · Add subjects</b><span>Set weekly periods and completion deadlines.</span></a>
-<a class="quick" href="{{ url_for('syllabus_page') }}"><b>03 · Enter syllabus</b><span>Add unit topics and estimated periods.</span></a>
-<a class="quick" href="{{ url_for('eligibility_page') }}"><b>04 · Set expertise</b><span>Map faculty members to eligible subjects.</span></a>
-<a class="quick" href="{{ url_for('availability_page') }}"><b>05 · Set availability</b><span>Mark the periods each faculty member can teach.</span></a>
-</div><form method="post" action="{{ url_for('generate') }}" class="generate-form"><label>Class / section name <input name="class_name" value="CSE-A"></label><button class="button primary">Generate final timetable</button></form></section>
+
+<section class="dashboard-section">
+    <div class="section-title">
+        <div>
+            <p class="eyebrow">GETTING STARTED</p>
+            <h2>Manage Your Academic Setup</h2>
+            <p>Complete these steps to generate your college timetable.</p>
+        </div>
+    </div>
+
+    <div class="setup-grid">
+
+        <a href="{{ url_for('faculty_page') }}" class="setup-card">
+            <div class="setup-number">01</div>
+            <h3>Add Faculty</h3>
+            <p>Register faculty members and set weekly workload limits.</p>
+            <span>Manage Faculty →</span>
+        </a>
+
+        <a href="{{ url_for('subjects_page') }}" class="setup-card">
+            <div class="setup-number">02</div>
+            <h3>Add Subjects</h3>
+            <p>Configure subject details, weekly periods and deadlines.</p>
+            <span>Manage Subjects →</span>
+        </a>
+
+        <a href="{{ url_for('syllabus_page') }}" class="setup-card">
+            <div class="setup-number">03</div>
+            <h3>Enter Syllabus</h3>
+            <p>Add syllabus units, topics and estimated teaching periods.</p>
+            <span>Manage Syllabus →</span>
+        </a>
+
+        <a href="{{ url_for('eligibility_page') }}" class="setup-card">
+            <div class="setup-number">04</div>
+            <h3>Set Expertise</h3>
+            <p>Connect faculty members with their eligible subjects.</p>
+            <span>Set Eligibility →</span>
+        </a>
+
+        <a href="{{ url_for('availability_page') }}" class="setup-card">
+            <div class="setup-number">05</div>
+            <h3>Set Availability</h3>
+            <p>Choose the days and periods faculty members can teach.</p>
+            <span>Set Availability →</span>
+        </a>
+
+    </div>
+</section>
+
+<section class="generate-panel">
+    <div>
+        <p class="eyebrow">FINAL STEP</p>
+        <h2>Generate College Timetable</h2>
+        <p>Automatically allocate subjects and faculty based on availability and workload.</p>
+    </div>
+
+    <form action="{{ url_for('generate') }}" method="POST" class="generate-form">
+        <label for="class_name">Class / Section Name</label>
+        <input type="text" id="class_name" name="class_name"
+               value="CSE" placeholder="Example: CSE" required>
+        <button type="submit">Generate Timetable →</button>
+    </form>
+</section>
+
 {% endblock %}
